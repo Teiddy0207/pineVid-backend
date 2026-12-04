@@ -37,12 +37,14 @@ var (
 
 // TranscodeEvent is one state change reported for a transcode job.
 type TranscodeEvent struct {
-	IdempotencyKey string
-	JobID          string
-	VideoID        string
-	Status         TranscodeEventStatus
-	HLSMasterURL   string
-	ErrorMessage   string
+	IdempotencyKey  string
+	JobID           string
+	VideoID         string
+	Status          TranscodeEventStatus
+	HLSMasterURL    string
+	DurationSeconds int
+	ThumbnailPath   string
+	ErrorMessage    string
 }
 
 // TranscodeEventResult reports what ApplyTranscodeEvent did. Before is the

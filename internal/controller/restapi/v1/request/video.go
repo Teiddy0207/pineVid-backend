@@ -30,12 +30,14 @@ type ConfirmUpload struct {
 // TranscodeWebhook is the signed worker → backend webhook body
 // (docs/message-contract.md §4.2).
 type TranscodeWebhook struct {
-	SchemaVersion int    `json:"schema_version" validate:"eq=1"`
-	JobID         string `json:"job_id" validate:"required"`
-	VideoID       string `json:"video_id" validate:"required"`
-	Status        string `json:"status" validate:"required,oneof=PROCESSING COMPLETED FAILED"`
-	HLSMasterURL  string `json:"hls_master_url"`
-	ErrorMessage  string `json:"error_message,omitempty"`
+	SchemaVersion   int    `json:"schema_version" validate:"eq=1"`
+	JobID           string `json:"job_id" validate:"required"`
+	VideoID         string `json:"video_id" validate:"required"`
+	Status          string `json:"status" validate:"required,oneof=PROCESSING COMPLETED FAILED"`
+	HLSMasterURL    string `json:"hls_master_url"`
+	DurationSeconds int    `json:"duration_seconds,omitempty"`
+	ThumbnailPath   string `json:"thumbnail_path,omitempty"`
+	ErrorMessage    string `json:"error_message,omitempty"`
 }
 
 type RecordView struct {

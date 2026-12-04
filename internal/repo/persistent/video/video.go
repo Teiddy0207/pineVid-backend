@@ -435,6 +435,12 @@ func (r *Repo) ApplyTranscodeEvent(ctx context.Context, ev entity.TranscodeEvent
 			upd = upd.Set("status", entity.VideoStatusComplete).
 				Set("hls_url", ev.HLSMasterURL).
 				Set("transcode_completed_at", at)
+			if before.Duration == "" && ev.DurationSeconds > 0 && ev.DurationSeconds <= 2147483647 {
+				upd = upd.Set("duration", entity.FormatVideoDuration(ev.DurationSeconds))
+			}
+			if before.ThumbnailUrl == "" && ev.ThumbnailPath == entity.AutoThumbnailPath(before.ID) {
+				upd = upd.Set("thumbnail_url", ev.ThumbnailPath)
+			}
 		case entity.TranscodeEventFailed:
 			upd = upd.Set("status", entity.VideoStatusFailed)
 		}

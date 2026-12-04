@@ -43,14 +43,14 @@ func ApplyVideoUpdate(v *entity.Video, req request.UpdateVideo) {
 		v.Visibility = entity.VideoVisibility(req.Visibility)
 	}
 	if req.ThumbnailURL != nil {
-		v.ThumbnailUrl = *req.ThumbnailURL
+		v.SetThumbnail(*req.ThumbnailURL)
 	}
 }
 
 // ApplyThumbnailUpdate applies UpdateThumbnail DTO field onto Video Entity
 func ApplyThumbnailUpdate(v *entity.Video, req request.UpdateThumbnail) {
 	if req.ThumbnailURL != "" {
-		v.ThumbnailUrl = req.ThumbnailURL
+		v.SetThumbnail(req.ThumbnailURL)
 	}
 }
 
@@ -74,7 +74,7 @@ func ToVideoResponse(v entity.Video) response.VideoResponse {
 		Status:       string(v.Status),
 		Visibility:   string(v.Visibility),
 		HLSUrl:       entity.SignHLSLink(v.HLSUrl),
-		ThumbnailUrl: v.ThumbnailUrl,
+		ThumbnailUrl: v.PlaybackThumbnail(),
 		Duration:     v.Duration,
 		IsReel:       v.IsReel,
 		Views:        v.Views,

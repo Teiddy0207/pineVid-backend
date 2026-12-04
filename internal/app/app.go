@@ -184,6 +184,7 @@ func initUseCases(cfg *config.Config, pg *postgres.Postgres, jwtManager *jwt.Man
 	if minioClient != nil {
 		videoUc.WithMediaRemover(minioClient, cfg.Minio.RawBucket, cfg.Minio.HLSBucket, func(err error) { l.Error(err) })
 	}
+	entity.SetHLSMediaBase(cfg.Minio.PublicURL)
 	if cfg.Minio.HLSLinkSecret != "" {
 		entity.SetHLSLinkSigner(hlslink.New(cfg.Minio.HLSLinkSecret, cfg.Minio.HLSLinkTTL).Sign)
 		l.Info("HLS_LINK_SECRET: VOD hls_url values are signed, expiring /s/... links (ttl %s)", cfg.Minio.HLSLinkTTL)

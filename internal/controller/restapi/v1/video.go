@@ -308,12 +308,14 @@ func (r *V1) transcodeWebhook(ctx *fiber.Ctx) error {
 	}
 
 	ev := entity.TranscodeEvent{
-		IdempotencyKey: key,
-		JobID:          body.JobID,
-		VideoID:        body.VideoID,
-		Status:         entity.TranscodeEventStatus(body.Status),
-		HLSMasterURL:   body.HLSMasterURL,
-		ErrorMessage:   body.ErrorMessage,
+		IdempotencyKey:  key,
+		JobID:           body.JobID,
+		VideoID:         body.VideoID,
+		Status:          entity.TranscodeEventStatus(body.Status),
+		HLSMasterURL:    body.HLSMasterURL,
+		DurationSeconds: body.DurationSeconds,
+		ThumbnailPath:   body.ThumbnailPath,
+		ErrorMessage:    body.ErrorMessage,
 	}
 
 	res, err := r.vd.HandleTranscodeEvent(ctx.UserContext(), ev)
