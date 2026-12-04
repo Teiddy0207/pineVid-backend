@@ -1,8 +1,6 @@
 package restapi
 
 import (
-	"net/http"
-
 	"github.com/ansrivas/fiberprometheus/v2"
 	"github.com/evrone/go-clean-template/config"
 	_ "github.com/evrone/go-clean-template/docs" // Swagger docs.
@@ -43,8 +41,7 @@ func NewRouter(app *fiber.App, cfg *config.Config, u usecase.User, vd usecase.Vi
 		app.Get("/swagger/*", swagger.HandlerDefault)
 	}
 
-	// K8s probe
-	app.Get("/healthz", func(ctx *fiber.Ctx) error { return ctx.SendStatus(http.StatusOK) })
+	registerPublicRoutes(app, publicBuildInfo(cfg.App.Version))
 
 	// Routers
 	apiV1Group := app.Group("/v1")

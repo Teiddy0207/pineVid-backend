@@ -8,10 +8,15 @@ RUN --mount=type=cache,id=pipevid-backend-modules,target=/go/pkg/mod \
 
 FROM modules AS builder
 COPY . .
+ARG APP_VERSION
+ARG GIT_COMMIT
+ARG BUILD_TIME
 RUN --mount=type=cache,id=pipevid-backend-modules,target=/go/pkg/mod \
     --mount=type=cache,id=pipevid-backend-build,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-    go build -tags migrate -o /bin/app ./cmd/app
+    go build -tags migrate \
+    -ldflags="-X github.com/evrone/go-clean-template/internal/controller/restapi.buildVersion=${APP_VERSION} -X github.com/evrone/go-clean-template/internal/controller/restapi.buildCommit=${GIT_COMMIT} -X github.com/evrone/go-clean-template/internal/controller/restapi.buildTime=${BUILD_TIME}" \
+    -o /bin/app ./cmd/app
 
 FROM scratch
 COPY --from=builder /app/config /config
