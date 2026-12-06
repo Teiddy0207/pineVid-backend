@@ -48,7 +48,7 @@ type StreamKeyResponse struct {
 	// LivestreamID is the channel ID used by the public room (/live/{id}),
 	// chat, hearts and session history — it is not the user ID.
 	LivestreamID string     `json:"livestream_id" example:"ls_550e8400"`
-	ServerUrl    string     `json:"server_url" example:"rtmp://live.pipevid.com/live"`
+	ServerUrl    string     `json:"server_url" example:"rtmp://localhost:1935/live"`
 	StreamKey    string     `json:"stream_key" example:"sk_live_8h2k_92md_71px"`
 	IsLive       bool       `json:"is_live" example:"false"`
 	StartedAt    *time.Time `json:"started_at,omitempty"`

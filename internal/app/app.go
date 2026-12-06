@@ -203,7 +203,7 @@ func initUseCases(cfg *config.Config, pg *postgres.Postgres, jwtManager *jwt.Man
 		videoUc.WithUploadSigner(signer, cfg.Minio.RawBucket)
 		l.Info("MINIO_PRESIGN_UPLOADS: browser uploads use presigned PUT URLs")
 	}
-	livestreamUc := livestreamusecase.New(livestreamRepo, liveSessionRepo, chatMsgRepo, videoRepo, followRepo, chatHub, notifUc, minioClient, jobs, srsClient, cfg.Minio.RawBucket, cfg.DVR.LocalDir, 30*time.Second)
+	livestreamUc := livestreamusecase.New(livestreamRepo, liveSessionRepo, chatMsgRepo, videoRepo, followRepo, chatHub, notifUc, minioClient, jobs, srsClient, cfg.Minio.RawBucket, cfg.DVR.LocalDir, cfg.SRS.RTMPServerURL, 30*time.Second)
 	livestreamUc.WithLiveHLS(cfg.SRS.LiveHLSEnabled)
 	livestreamUc.WithPresence(persistLivePresenceRepo.New(redisClient))
 	if liveEventLog != nil {

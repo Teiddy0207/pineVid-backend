@@ -151,6 +151,7 @@ type (
 	// which SRS calls into us on) — polled periodically to reconcile the
 	// `is_live` DB flag in case an on_unpublish webhook never arrives.
 	srs struct {
+		RTMPServerURL     string        `env:"RTMP_SERVER_URL" envDefault:"rtmp://localhost:1935/live"`
 		HTTPURL           string        `env:"SRS_HTTP_URL" envDefault:"http://localhost:8082"`
 		LiveHLSEnabled    bool          `env:"LIVE_HLS_ENABLED" envDefault:"false"`
 		LiveHLSPublicURL  string        `env:"LIVE_HLS_PUBLIC_URL" envDefault:"http://localhost:8082"`

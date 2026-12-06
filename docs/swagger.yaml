@@ -129,7 +129,7 @@ definitions:
   github_com_evrone_go-clean-template_internal_controller_restapi_v1_response.StreamKeyResponse:
     properties:
       server_url:
-        example: rtmp://live.pipevid.com/live
+        example: rtmp://localhost:1935/live
         type: string
       stream_key:
         example: sk_live_8h2k_92md_71px

@@ -73,7 +73,7 @@ func TestPresenceRecordsLiveViewOnlyOnHeartbeat(t *testing.T) {
 	streams := new(MockLivestreamRepo)
 	streams.On("GetByID", mock.Anything, "live").Return(entity.Livestream{ID: "live", IsLive: true, StartedAt: &now}, nil)
 	sessions := &viewerSessionStore{}
-	uc := livestream.New(streams, sessions, nil, nil, nil, nil, nil, nil, nil, nil, "", "", time.Second).WithPresence(&fakePresence{count: 2})
+	uc := livestream.New(streams, sessions, nil, nil, nil, nil, nil, nil, nil, nil, "", "", testRTMPServerURL, time.Second).WithPresence(&fakePresence{count: 2})
 	_, err := uc.ViewerPresence(context.Background(), "live", "heartbeat", "tab", "alice", "")
 	require.NoError(t, err)
 	_, err = uc.ViewerPresence(context.Background(), "live", "count", "", "", "")

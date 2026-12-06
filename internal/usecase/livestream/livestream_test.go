@@ -66,9 +66,47 @@ func (m *MockLivestreamRepo) SumActiveViewers(ctx context.Context) (int64, error
 }
 
 const testGrace = 50 * time.Millisecond
+const testRTMPServerURL = "rtmp://ingest.example.test:11935/live"
 
 func newLivestreamUseCase(repo *MockLivestreamRepo) *livestream.UseCase {
-	return livestream.New(repo, nil, nil, nil, nil, nil, nil, nil, nil, nil, "", "", testGrace)
+	return livestream.New(repo, nil, nil, nil, nil, nil, nil, nil, nil, nil, "", "", testRTMPServerURL, testGrace)
+}
+
+func TestGetStreamKeyReturnsConfiguredRTMPServer(t *testing.T) {
+	t.Parallel()
+	repo := new(MockLivestreamRepo)
+	repo.On("GetByUserID", mock.Anything, "owner").Return(entity.Livestream{}, entity.ErrLivestreamNotFound).Once()
+	repo.On("Store", mock.Anything, mock.MatchedBy(func(ls *entity.Livestream) bool {
+		return ls.UserID == "owner" && ls.StreamKey != ""
+	})).Return(nil).Once()
+
+	reply, err := newLivestreamUseCase(repo).GetStreamKey(context.Background(), "owner")
+
+	require.NoError(t, err)
+	require.Equal(t, testRTMPServerURL, reply.ServerUrl)
+	require.NotEmpty(t, reply.StreamKey)
+	repo.AssertExpectations(t)
+}
+
+func TestResetStreamKeyReturnsConfiguredRTMPServer(t *testing.T) {
+	t.Parallel()
+	repo := new(MockLivestreamRepo)
+	stream := entity.Livestream{ID: "channel", UserID: "owner", StreamKey: "previous-key"}
+	repo.On("GetByUserID", mock.Anything, "owner").Return(stream, nil).Once()
+	var storedKey string
+	repo.On("Update", mock.Anything, mock.Anything).Run(func(args mock.Arguments) {
+		storedKey = args.Get(1).(*entity.Livestream).StreamKey
+	}).Return(nil).Once()
+
+	reply, err := newLivestreamUseCase(repo).ResetStreamKey(context.Background(), "owner")
+
+	require.NoError(t, err)
+	require.Equal(t, testRTMPServerURL, reply.ServerUrl)
+	require.Equal(t, stream.ID, reply.LivestreamID)
+	require.Equal(t, storedKey, reply.StreamKey)
+	require.NotEmpty(t, reply.StreamKey)
+	require.NotEqual(t, stream.StreamKey, reply.StreamKey)
+	repo.AssertExpectations(t)
 }
 
 func TestAuthenticateStreamKey_InvalidKey(t *testing.T) {
@@ -305,7 +343,7 @@ func TestSendChatMessage_AppendsToLiveEventsThenBroadcasts(t *testing.T) {
 	log := &fakeLiveEvents{}
 	roomRepo := new(MockLivestreamRepo)
 	roomRepo.On("GetByID", mock.Anything, "room").Return(entity.Livestream{IsLive: true}, nil)
-	uc := livestream.New(roomRepo, nil, nil, nil, nil, hub, nil, nil, nil, nil, "", "", testGrace).WithLiveEvents(log)
+	uc := livestream.New(roomRepo, nil, nil, nil, nil, hub, nil, nil, nil, nil, "", "", testRTMPServerURL, testGrace).WithLiveEvents(log)
 
 	ch, unsub := hub.Subscribe("room")
 	defer unsub()
@@ -336,7 +374,7 @@ func TestSendChatMessage_LogDown_FailsWithoutBroadcast(t *testing.T) {
 	log := &fakeLiveEvents{appendErr: entity.ErrLiveEventsUnavailable}
 	roomRepo := new(MockLivestreamRepo)
 	roomRepo.On("GetByID", mock.Anything, "room").Return(entity.Livestream{IsLive: true}, nil)
-	uc := livestream.New(roomRepo, nil, nil, nil, nil, hub, nil, nil, nil, nil, "", "", testGrace).WithLiveEvents(log)
+	uc := livestream.New(roomRepo, nil, nil, nil, nil, hub, nil, nil, nil, nil, "", "", testRTMPServerURL, testGrace).WithLiveEvents(log)
 
 	ch, unsub := hub.Subscribe("room")
 	defer unsub()
@@ -355,7 +393,7 @@ func TestSubscribeChat_SendsCurrentHeartTotalFirst(t *testing.T) {
 	t.Parallel()
 
 	hub := events.NewChatHub()
-	uc := livestream.New(new(MockLivestreamRepo), nil, nil, nil, nil, hub, nil, nil, nil, nil, "", "", testGrace).WithLiveEvents(&fakeLiveEvents{})
+	uc := livestream.New(new(MockLivestreamRepo), nil, nil, nil, nil, hub, nil, nil, nil, nil, "", "", testRTMPServerURL, testGrace).WithLiveEvents(&fakeLiveEvents{})
 
 	ch, unsub, err := uc.SubscribeChat("room")
 	require.NoError(t, err)

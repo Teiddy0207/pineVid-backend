@@ -51,6 +51,7 @@ type UseCase struct {
 	srsClient     *srs.Client
 	rawBucket     string
 	dvrLocalDir   string
+	rtmpServerURL string
 	graceDuration time.Duration
 	liveHLS       bool
 	presence      repo.LivePresence
@@ -62,7 +63,7 @@ type UseCase struct {
 func New(
 	r repo.LivestreamRepo, sessionRepo repo.LiveSessionRepo, chatMsgRepo repo.ChatMessageRepo,
 	vr repo.VideoRepo, followRepo repo.FollowRepo, chatHub *events.ChatHub, notifUc usecase.Notification,
-	minioClient *pkgminio.Client, jobs *transcodejob.Enqueuer, srsClient *srs.Client, rawBucket, dvrLocalDir string,
+	minioClient *pkgminio.Client, jobs *transcodejob.Enqueuer, srsClient *srs.Client, rawBucket, dvrLocalDir, rtmpServerURL string,
 	graceDuration time.Duration,
 ) *UseCase {
 	return &UseCase{
@@ -70,6 +71,7 @@ func New(
 		videoRepo: vr, followRepo: followRepo, chatHub: chatHub, notifUc: notifUc,
 		minioClient: minioClient, jobs: jobs, srsClient: srsClient,
 		rawBucket: rawBucket, dvrLocalDir: dvrLocalDir,
+		rtmpServerURL: rtmpServerURL,
 		graceDuration: graceDuration,
 		pending:       make(map[string]*pendingEnd),
 	}
@@ -123,14 +125,7 @@ func (u *UseCase) GetStreamKey(ctx context.Context, userID string) (response.Str
 		}
 	}
 
-	return response.StreamKeyResponse{
-		LivestreamID: ls.ID,
-		ServerUrl:    "rtmp://live.pipevid.com/live",
-		StreamKey:    ls.StreamKey,
-		IsLive:       ls.IsLive,
-		StartedAt:    ls.StartedAt,
-		ViewersCount: u.presenceCount(ctx, ls.ID, ls.StartedAt, ls.IsLive, ls.ViewersCount),
-	}, nil
+	return u.streamKeyResponse(ctx, ls), nil
 }
 
 func (u *UseCase) ResetStreamKey(ctx context.Context, userID string) (response.StreamKeyResponse, error) {
@@ -146,14 +141,18 @@ func (u *UseCase) ResetStreamKey(ctx context.Context, userID string) (response.S
 		return response.StreamKeyResponse{}, fmt.Errorf("LivestreamUseCase - ResetStreamKey - Update: %w", err)
 	}
 
+	return u.streamKeyResponse(ctx, ls), nil
+}
+
+func (u *UseCase) streamKeyResponse(ctx context.Context, ls entity.Livestream) response.StreamKeyResponse {
 	return response.StreamKeyResponse{
 		LivestreamID: ls.ID,
-		ServerUrl:    "rtmp://live.pipevid.com/live",
+		ServerUrl:    u.rtmpServerURL,
 		StreamKey:    ls.StreamKey,
 		IsLive:       ls.IsLive,
 		StartedAt:    ls.StartedAt,
 		ViewersCount: u.presenceCount(ctx, ls.ID, ls.StartedAt, ls.IsLive, ls.ViewersCount),
-	}, nil
+	}
 }
 
 func (u *UseCase) AuthenticateStreamKey(ctx context.Context, req request.StreamKeyAuth) (bool, error) {

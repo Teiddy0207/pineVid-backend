@@ -1476,7 +1476,7 @@ const docTemplate = `{
             "properties": {
                 "server_url": {
                     "type": "string",
-                    "example": "rtmp://live.pipevid.com/live"
+                    "example": "rtmp://localhost:1935/live"
                 },
                 "stream_key": {
                     "type": "string",
